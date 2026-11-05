@@ -33,7 +33,7 @@
                   <option value="Pa">Druck [Pa]</option>
                   <option value="kPa">Druck [kPa]</option>
                   <option value="bar">Druck [bar]</option>
-                  <option value="alt">Meereshoehe [m]</option>
+                  <option value="alt">Meereshöhe [m]</option>
                 </select>
               </label>
               <label>
@@ -46,11 +46,11 @@
 
           <div class="section-box">
             <div class="section-title">
-              <h2>Zustandsgroessen</h2>
+              <h2>Zustandsgrößen</h2>
             </div>
             <div class="compact-grid">
               <label>
-                Groesse 1
+                Größe 1
                 <select id="key1"></select>
               </label>
               <label>
@@ -58,26 +58,55 @@
                 <input id="value1" type="number" step="any" />
               </label>
               <label>
-                Groesse 2
+                Größe 2
                 <select id="key2"></select>
               </label>
               <label>
                 <span id="label2">Wert</span>
                 <input id="value2" type="number" step="any" />
               </label>
+              <p class="hint full-width">Zwei beliebige Größen vorgeben (z.&nbsp;B. auch Dichte &rho; oder Volumen v) &ndash; alle übrigen werden berechnet.</p>
+            </div>
+          </div>
+
+          <div class="toolbar toolbar-inline">
+            <button id="calculateBtn" type="button">Berechnen</button>
+            <button id="addStateBtn" type="button" class="secondary">+ Zustand speichern</button>
+          </div>
+
+          <div class="section-box">
+            <div class="section-title">
+              <h2>Prozess (Zustandsänderung)</h2>
+            </div>
+            <div class="compact-grid">
+              <label class="full-width">
+                Prozess
+                <select id="processKind"></select>
+              </label>
+              <label>
+                Ausgangszustand Nr.
+                <select id="processStart"></select>
+              </label>
+              <label>
+                Volumenstrom V&#775; [m&sup3;/h]
+                <input id="processVdot" type="number" step="any" min="0" />
+              </label>
+              <div id="processFields" class="process-fields full-width"></div>
+              <pre id="processInfo" class="process-info full-width"></pre>
+              <button id="applyProcessBtn" type="button" class="full-width">Prozess anwenden &rarr;</button>
             </div>
           </div>
 
           <div class="table-wrap">
             <div class="table-title">
-              <h2>Zustaende</h2>
+              <h2>Zustände</h2>
               <div class="button-row">
-                <button id="addStateBtn" type="button">+ Zustand</button>
-                <button id="removeStateBtn" class="secondary" type="button">- Zustand</button>
+                <button id="removeStateBtn" class="secondary" type="button">- Letzter</button>
+                <button id="clearStatesBtn" class="secondary" type="button">Alle löschen</button>
               </div>
             </div>
             <div class="table-scroll">
-              <table>
+              <table class="state-table">
                 <thead>
                   <tr>
                     <th>#</th>
@@ -85,8 +114,7 @@
                     <th>&phi; [%]</th>
                     <th>x [g/kg]</th>
                     <th>h [kJ/kg]</th>
-                    <th>&Delta;h</th>
-                    <th>&Delta;x</th>
+                    <th>&rho; [kg/m&sup3;]</th>
                   </tr>
                 </thead>
                 <tbody id="stateTable"></tbody>
@@ -99,14 +127,14 @@
             <pre>x   = 0.622 * p_D / (p - p_D)
 &phi;   = p_D / p_s(t)
 h   = 1.006 * t + x * (2501 + 1.86 * t)
-&rho;   = (1 + x) / v
 v   = (R_L + x * R_D) * T / p
-p_s : Sonntag (1990), unter 0 &deg;C ueber Eis</pre>
+&rho;   = (1 + x) / v
+Q&#775;   = &#7745;_L * &Delta;h      &#7745;_W = &#7745;_L * &Delta;x
+p_s : Sonntag (1990), unter 0 &deg;C über Eis</pre>
           </div>
 
           <div class="toolbar">
-            <button id="calculateBtn" type="button">Berechnen</button>
-            <button id="resetBtn" type="button" class="secondary">Zuruecksetzen</button>
+            <button id="resetBtn" type="button" class="secondary">Zurücksetzen</button>
           </div>
         </aside>
 
@@ -127,8 +155,29 @@ p_s : Sonntag (1990), unter 0 &deg;C ueber Eis</pre>
 
           <div class="chart-wrap">
             <h3>h,x-Diagramm nach Mollier</h3>
-            <p id="cursorInfo" class="table-info cursor-info">Klick ins Diagramm uebernimmt den Punkt (t, x) als Eingabe.</p>
-            <canvas id="diagramCanvas" class="diagram-canvas" width="1200" height="760" aria-label="h,x-Diagramm mit aktuellem Zustand"></canvas>
+            <p id="cursorInfo" class="table-info cursor-info">Klick ins Diagramm übernimmt den Punkt (t, x) als Eingabe.</p>
+            <canvas id="diagramCanvas" class="diagram-canvas" width="1200" height="760" aria-label="h,x-Diagramm mit Zuständen und Prozessen"></canvas>
+          </div>
+
+          <div class="table-wrap process-wrap">
+            <h3>Prozessübersicht</h3>
+            <p class="table-info">Leistungen und Wassermengen beziehen sich auf den Volumenstrom am Ausgangszustand.</p>
+            <div class="table-scroll">
+              <table class="process-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Prozess</th>
+                    <th>Zustände</th>
+                    <th>&Delta;t [K]</th>
+                    <th>&Delta;h [kJ/kg]</th>
+                    <th>&Delta;x [g/kg]</th>
+                    <th>Kennwerte</th>
+                  </tr>
+                </thead>
+                <tbody id="processTable"></tbody>
+              </table>
+            </div>
           </div>
 
           <div class="report-wrap">
@@ -139,6 +188,6 @@ p_s : Sonntag (1990), unter 0 &deg;C ueber Eis</pre>
       </section>
     </main>
 
-    <script src="app.js"></script>
+    <script src="app.js" charset="utf-8"></script>
   </body>
 </html>

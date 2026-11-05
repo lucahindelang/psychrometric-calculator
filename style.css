@@ -420,3 +420,74 @@ td select {
 .cursor-info {
   min-height: 16px;
 }
+
+.toolbar-inline {
+  border-top: 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.process-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.process-fields label {
+  display: grid;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.process-info {
+  margin: 0;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface-soft);
+  color: var(--muted);
+  padding: 8px;
+  font-size: 12px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+}
+
+.state-table tbody tr[data-index] {
+  cursor: pointer;
+}
+
+.state-table tbody tr[data-index]:hover td {
+  background: var(--surface-soft);
+}
+
+.state-no {
+  display: inline-block;
+  min-width: 20px;
+  border-radius: 4px;
+  color: #ffffff;
+  font-weight: 700;
+  text-align: center;
+}
+
+.process-wrap {
+  padding: 0 12px 10px;
+  border-bottom: 0;
+}
+
+.process-wrap .table-scroll {
+  margin: 0;
+}
+
+.process-table {
+  min-width: 720px;
+  table-layout: auto;
+}
+
+.process-table td:nth-child(2) {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.process-table td:last-child {
+  color: var(--muted);
+}
